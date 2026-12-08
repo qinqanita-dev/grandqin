@@ -1,0 +1,276 @@
+{
+  "profile": {
+    "headerMode": "image",
+    "brandLogoUrl": "/api/drive/media/1IAwEEtazR8yapduW_h0_NUQtWnvDKlUo",
+    "brandPrimary": "Grand Qin Hotel",
+    "brandSecondary": "Banjarbaru",
+    "subtitle": "",
+    "tagline": "The Best Muslim Friendly and Luxury Hotel",
+    "publicDomain": "https://grandqinhotelbanjarbaru.lovable.app",
+    "avatarUrl": "/api/drive/media/1E9iVM51l8D72b04hdKgkwPb6bWrVelkz",
+    "hotelAddress": "",
+    "hotelPhone": "",
+    "hotelEmail": ""
+  },
+  "background": {
+    "mode": "video",
+    "imageUrl": "/api/drive/media/1T8ttz1kJgnnwuQa5HMJfBGfZK85AHXXi",
+    "videoUrl": "/api/drive/media/1FGt5MOmkhlxjthiAIo08yUEFS9DBSkx2",
+    "blurAmount": 6,
+    "overlayOpacity": 38
+  },
+  "sections": [
+    {
+      "id": "sec-main",
+      "title": "",
+      "order": 0
+    },
+    {
+      "id": "sec-about",
+      "title": "About Us",
+      "order": 1
+    },
+    {
+      "id": "sec-promo",
+      "title": "Hotel Promo",
+      "order": 2
+    },
+    {
+      "id": "sec-gallery",
+      "title": "Galeri",
+      "order": 3
+    },
+    {
+      "id": "sec-keep-in-touch",
+      "title": "Keep in touch",
+      "order": 4
+    }
+  ],
+  "links": [
+    {
+      "id": "link-book-now",
+      "sectionId": "sec-main",
+      "title": "Book Now",
+      "url": "https://grandqin.pesan.io/id/hotels/grand-qin-hotel-banjarbaru-syariah/select-date",
+      "thumbnailUrl": "/api/drive/media/1EkTp3pZs7ZBk72HretSJ96NSCs7GOnsD",
+      "description": "",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0,
+      "subLinks": []
+    },
+    {
+      "id": "link-company-profile",
+      "sectionId": "sec-about",
+      "title": "Company Profile",
+      "url": "https://qininfo.com/flipbook/hotel-profile-grand-qin-hotel-syariah-banjarbaru/",
+      "thumbnailUrl": "",
+      "description": "",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0,
+      "subLinks": []
+    },
+    {
+      "id": "link-tour-360",
+      "sectionId": "sec-about",
+      "title": "Hotel Tour 360",
+      "url": "https://storage.wefinite.com/GrandQinBanjarbaru/",
+      "thumbnailUrl": "",
+      "description": "",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 1,
+      "subLinks": []
+    },
+    {
+      "id": "link-wedding-package",
+      "sectionId": "sec-promo",
+      "title": "Wedding Package",
+      "url": "#wedding-package",
+      "thumbnailUrl": "",
+      "description": "Pilih paket pernikahan resmi Grand Qin Hotel Banjarbaru.",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0,
+      "subLinks": [
+        {
+          "id": "sub-wedding-allin",
+          "title": "Wedding Package \"ALL IN\"",
+          "url": "https://qininfo.com/8845-2/"
+        },
+        {
+          "id": "sub-wedding-standard",
+          "title": "Wedding Package \"Standard\"",
+          "url": "https://qininfo.com/wedding-package/"
+        }
+      ]
+    },
+    {
+      "id": "link-birthday-package",
+      "sectionId": "sec-promo",
+      "title": "Birthday Package",
+      "url": "https://qininfo.com/10093-2/",
+      "thumbnailUrl": "",
+      "description": "",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 1,
+      "subLinks": []
+    },
+    {
+      "id": "link-make-your-moment",
+      "sectionId": "sec-promo",
+      "title": "Make Your Moment",
+      "url": "https://qininfo.com/make-your-moment/",
+      "thumbnailUrl": "",
+      "description": "",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 2,
+      "subLinks": []
+    },
+    {
+      "id": "link-room",
+      "sectionId": "sec-gallery",
+      "title": "Room",
+      "url": "/room-view",
+      "thumbnailUrl": "",
+      "description": "",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0,
+      "subLinks": []
+    },
+    {
+      "id": "link-contact-whatsapp",
+      "sectionId": "sec-keep-in-touch",
+      "title": "Contact Us Via WhatsApp",
+      "url": "https://wa.me/628115120099",
+      "thumbnailUrl": "",
+      "description": "",
+      "active": true,
+      "clicks": 0,
+      "lastClickedAt": null,
+      "order": 0,
+      "subLinks": []
+    }
+  ],
+  "socialLinks": [
+    {
+      "id": "soc-whatsapp",
+      "label": "WhatsApp",
+      "url": "https://wa.me/628115120099",
+      "iconUrl": "",
+      "presetIcon": "whatsapp",
+      "active": true,
+      "clicks": 0,
+      "order": 0
+    },
+    {
+      "id": "soc-website",
+      "label": "Website",
+      "url": "https://grandqinhotels.com",
+      "iconUrl": "",
+      "presetIcon": "website",
+      "active": true,
+      "clicks": 0,
+      "order": 1
+    },
+    {
+      "id": "soc-tiktok",
+      "label": "TikTok",
+      "url": "https://www.tiktok.com/@grandqinhotelbanjarbaru",
+      "iconUrl": "",
+      "presetIcon": "tiktok",
+      "active": true,
+      "clicks": 0,
+      "order": 2
+    },
+    {
+      "id": "soc-facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/GrandQinHotelBjb",
+      "iconUrl": "",
+      "presetIcon": "facebook",
+      "active": true,
+      "clicks": 0,
+      "order": 3
+    },
+    {
+      "id": "soc-instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/grandqinhotelbanjarbaru/",
+      "iconUrl": "",
+      "presetIcon": "instagram",
+      "active": true,
+      "clicks": 0,
+      "order": 4
+    }
+  ],
+  "roomView": {
+    "pageTitle": "Qin Room View",
+    "playlistTitle": "Playlist Kamar",
+    "subtitle": "Jelajahi tur video singkat setiap tipe kamar Grand Qin Hotel Syariah Banjarbaru.",
+    "bookingUrl": "https://grandqin.pesan.io/id/hotels/grand-qin-hotel-banjarbaru-syariah/select-date",
+    "whatsappUrl": "https://wa.me/628115120099",
+    "videos": [
+      {
+        "id": "room-comfort",
+        "title": "Comfort",
+        "youtubeUrl": "https://youtube.com/shorts/h6XhMhqLA6g",
+        "duration": "0:16",
+        "description": "Kamar nyaman bernuansa hangat dan syariah untuk istirahat bisnis maupun keluarga.",
+        "active": true,
+        "order": 0
+      },
+      {
+        "id": "room-superior",
+        "title": "Superior",
+        "youtubeUrl": "https://youtube.com/shorts/VaZNrBxOggE",
+        "duration": "0:16",
+        "description": "Ruang modern dengan tata letak lega dan fasilitas lengkap berstandar hotel bintang.",
+        "active": true,
+        "order": 1
+      },
+      {
+        "id": "room-superior-family",
+        "title": "Superior Family",
+        "youtubeUrl": "https://youtube.com/shorts/2gZnvaqsmlo",
+        "duration": "0:16",
+        "description": "Pilihan ideal untuk kebersamaan keluarga dengan kapasitas tidur lebih lapang.",
+        "active": true,
+        "order": 2
+      },
+      {
+        "id": "room-superior-balcony",
+        "title": "Superior Balcony",
+        "youtubeUrl": "https://youtube.com/shorts/2Ri_Or62BDk",
+        "duration": "",
+        "description": "Dilengkapi balkon pribadi untuk menikmati udara segar dan pemandangan kota Banjarbaru.",
+        "active": true,
+        "order": 3
+      },
+      {
+        "id": "room-business-suite",
+        "title": "Business Suite",
+        "youtubeUrl": "https://www.youtube.com/shorts/5BW4Ucsm5YU",
+        "duration": "",
+        "description": "Suite eksklusif dengan area duduk terpisah untuk kenyamanan maksimal tamu VIP.",
+        "active": true,
+        "order": 4
+      }
+    ]
+  },
+  "pageViews": 0,
+  "subscribers": [],
+  "adminPasscodeHash": "10164760f27a879b96d45abddd888b34:47d9fbcb750c3052726bed311a7559599ac3130481352c019f8b36cc467576bbd7d3a9e1f16e28ed9ab128a3e387bddb12962937493bc31347cac0b56773d1bf",
+  "passcodeCustomized": false
+}

@@ -1,0 +1,412 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'qin.qanita@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProfile(p) {
+      return p is map &&
+        p.keys().hasAll([
+          'headerMode',
+          'brandLogoUrl',
+          'brandPrimary',
+          'brandSecondary',
+          'subtitle',
+          'tagline',
+          'publicDomain',
+          'avatarUrl',
+          'hotelAddress',
+          'hotelPhone',
+          'hotelEmail'
+        ]) &&
+        p.keys().hasOnly([
+          'headerMode',
+          'brandLogoUrl',
+          'brandPrimary',
+          'brandSecondary',
+          'subtitle',
+          'tagline',
+          'publicDomain',
+          'avatarUrl',
+          'hotelAddress',
+          'hotelPhone',
+          'hotelEmail'
+        ]) &&
+        p.headerMode in ['text', 'image'] &&
+        p.brandLogoUrl is string && p.brandLogoUrl.size() <= 1500 &&
+        p.brandPrimary is string && p.brandPrimary.size() <= 60 &&
+        p.brandSecondary is string && p.brandSecondary.size() <= 60 &&
+        p.subtitle is string && p.subtitle.size() <= 120 &&
+        p.tagline is string && p.tagline.size() <= 280 &&
+        p.publicDomain is string && p.publicDomain.size() <= 300 &&
+        p.avatarUrl is string && p.avatarUrl.size() <= 1500 &&
+        p.hotelAddress is string && p.hotelAddress.size() <= 240 &&
+        p.hotelPhone is string && p.hotelPhone.size() <= 60 &&
+        p.hotelEmail is string && p.hotelEmail.size() <= 120;
+    }
+
+    function isValidBackground(b) {
+      return b is map &&
+        b.keys().hasAll([
+          'mode',
+          'imageUrl',
+          'videoUrl',
+          'blurAmount',
+          'overlayOpacity'
+        ]) &&
+        b.keys().hasOnly([
+          'mode',
+          'imageUrl',
+          'videoUrl',
+          'blurAmount',
+          'overlayOpacity'
+        ]) &&
+        b.mode in ['image', 'video'] &&
+        b.imageUrl is string && b.imageUrl.size() <= 1500 &&
+        b.videoUrl is string && b.videoUrl.size() <= 1500 &&
+        (b.blurAmount is int || b.blurAmount is float) && b.blurAmount >= 0 && b.blurAmount <= 24 &&
+        (b.overlayOpacity is int || b.overlayOpacity is float) && b.overlayOpacity >= 10 && b.overlayOpacity <= 85;
+    }
+
+    function isValidRoomView(rv) {
+      return rv is map &&
+        rv.keys().hasAll([
+          'pageTitle',
+          'playlistTitle',
+          'subtitle',
+          'bookingUrl',
+          'whatsappUrl',
+          'videos'
+        ]) &&
+        rv.keys().hasOnly([
+          'pageTitle',
+          'playlistTitle',
+          'subtitle',
+          'bookingUrl',
+          'whatsappUrl',
+          'videos'
+        ]) &&
+        rv.pageTitle is string && rv.pageTitle.size() >= 1 && rv.pageTitle.size() <= 120 &&
+        rv.playlistTitle is string && rv.playlistTitle.size() >= 1 && rv.playlistTitle.size() <= 120 &&
+        rv.subtitle is string && rv.subtitle.size() <= 300 &&
+        rv.bookingUrl is string && rv.bookingUrl.size() <= 1500 &&
+        rv.whatsappUrl is string && rv.whatsappUrl.size() <= 1500 &&
+        rv.videos is list && rv.videos.size() <= 50 &&
+        (rv.videos.size() == 0 || (
+          rv.videos[0] is map &&
+          rv.videos[0].keys().hasAll([
+            'id',
+            'title',
+            'youtubeUrl',
+            'duration',
+            'description',
+            'active',
+            'order'
+          ]) &&
+          rv.videos[0].keys().hasOnly([
+            'id',
+            'title',
+            'youtubeUrl',
+            'duration',
+            'description',
+            'active',
+            'order'
+          ]) &&
+          isValidId(rv.videos[0].id) &&
+          rv.videos[0].title is string && rv.videos[0].title.size() <= 120 &&
+          rv.videos[0].youtubeUrl is string && rv.videos[0].youtubeUrl.size() <= 1500 &&
+          rv.videos[0].duration is string && rv.videos[0].duration.size() <= 20 &&
+          rv.videos[0].description is string && rv.videos[0].description.size() <= 400 &&
+          rv.videos[0].active is bool &&
+          (rv.videos[0].order is int || rv.videos[0].order is float)
+        ));
+    }
+
+    function isValidPublicHubConfig(data) {
+      return data.keys().hasAll([
+          'profile',
+          'background',
+          'sections',
+          'links',
+          'socialLinks',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'profile',
+          'background',
+          'sections',
+          'links',
+          'socialLinks',
+          'roomView',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isValidProfile(data.profile) &&
+        isValidBackground(data.background) &&
+        data.sections is list && data.sections.size() <= 30 &&
+        (data.sections.size() == 0 || (
+          data.sections[0] is map &&
+          data.sections[0].id is string &&
+          data.sections[0].id.size() <= 128 &&
+          data.sections[0].title is string &&
+          data.sections[0].title.size() <= 80
+        )) &&
+        data.links is list && data.links.size() <= 100 &&
+        (data.links.size() == 0 || (
+          data.links[0] is map &&
+          data.links[0].id is string &&
+          data.links[0].id.size() <= 128 &&
+          data.links[0].title is string &&
+          data.links[0].title.size() <= 120
+        )) &&
+        data.socialLinks is list && data.socialLinks.size() <= 30 &&
+        (data.socialLinks.size() == 0 || (
+          data.socialLinks[0] is map &&
+          data.socialLinks[0].id is string &&
+          data.socialLinks[0].id.size() <= 128 &&
+          data.socialLinks[0].label is string &&
+          data.socialLinks[0].label.size() <= 60
+        )) &&
+        (!('roomView' in data) || isValidRoomView(data.roomView)) &&
+        isValidId(data.updatedBy) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMediaAsset(data, assetId) {
+      return data.keys().hasAll([
+          'id',
+          'kind',
+          'category',
+          'name',
+          'contentType',
+          'sizeBytes',
+          'storagePath',
+          'downloadUrl',
+          'uploadedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'kind',
+          'category',
+          'name',
+          'contentType',
+          'sizeBytes',
+          'storagePath',
+          'downloadUrl',
+          'uploadedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == assetId &&
+        data.kind in ['image', 'video'] &&
+        data.category in [
+          'avatar',
+          'brandLogo',
+          'bgImage',
+          'bgVideo',
+          'linkThumb',
+          'socialIcon',
+          'other'
+        ] &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 180 &&
+        data.contentType is string && data.contentType.size() >= 3 && data.contentType.size() <= 100 &&
+        data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 104857600 &&
+        data.storagePath is string && data.storagePath.size() >= 3 && data.storagePath.size() <= 300 &&
+        data.downloadUrl is string && data.downloadUrl.size() >= 8 && data.downloadUrl.size() <= 1500 &&
+        data.downloadUrl.matches('^(https://.+|/media-db/[a-zA-Z0-9_-]+|/api/drive/media/[a-zA-Z0-9_-]+)$') &&
+        isValidId(data.uploadedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMediaBlob(data, assetId) {
+      return data.keys().hasAll([
+          'id',
+          'contentType',
+          'sizeBytes',
+          'chunkCount',
+          'dataUrl',
+          'uploadedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'contentType',
+          'sizeBytes',
+          'chunkCount',
+          'dataUrl',
+          'uploadedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == assetId &&
+        data.contentType is string && data.contentType.size() >= 3 && data.contentType.size() <= 100 &&
+        data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 16777216 &&
+        data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 30 &&
+        data.dataUrl is string && data.dataUrl.size() <= 900000 &&
+        (data.chunkCount > 0 || data.dataUrl.matches('^data:(image|video)/[a-zA-Z0-9.+-]+;base64,.+$')) &&
+        isValidId(data.uploadedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMediaBlobChunk(data, assetId, chunkId) {
+      return data.keys().hasAll(['assetId', 'index', 'chunkData']) &&
+        data.keys().hasOnly(['assetId', 'index', 'chunkData']) &&
+        isValidId(data.assetId) &&
+        data.assetId == assetId &&
+        data.index is int && data.index >= 0 && data.index < 30 &&
+        chunkId == string(data.index) &&
+        data.chunkData is string && data.chunkData.size() >= 1 && data.chunkData.size() <= 750000;
+    }
+
+    // Public Hub Singleton Config (no PII, readable via direct get only)
+    match /hub/{hubId} {
+      allow get: if isValidId(hubId) && hubId == 'public';
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(hubId) &&
+        hubId == 'public' &&
+        isValidPublicHubConfig(incoming());
+      allow update: if isAdmin() &&
+        isValidId(hubId) &&
+        hubId == 'public' &&
+        isValidPublicHubConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'profile',
+          'background',
+          'sections',
+          'links',
+          'socialLinks',
+          'roomView',
+          'updatedBy',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Persistent Media Library Metadata (Admin-only, no get()/exists() in list)
+    match /mediaAssets/{assetId} {
+      allow get: if isAdmin() && isValidId(assetId);
+      allow list: if isBootstrappedAdmin() ||
+        (isVerifiedUser() && resource.data.uploadedBy == request.auth.uid);
+      allow create: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaAsset(incoming(), assetId) &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaAsset(incoming(), assetId) &&
+        incoming().id == existing().id &&
+        incoming().kind == existing().kind &&
+        incoming().contentType == existing().contentType &&
+        incoming().sizeBytes == existing().sizeBytes &&
+        incoming().storagePath == existing().storagePath &&
+        incoming().uploadedBy == existing().uploadedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'downloadUrl',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(assetId);
+    }
+
+    // Firestore-Persisted Media Blobs (direct get only for public rendering, no list)
+    match /mediaBlobs/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaBlob(incoming(), assetId) &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(assetId) &&
+        isValidMediaBlob(incoming(), assetId) &&
+        incoming().id == existing().id &&
+        incoming().uploadedBy == existing().uploadedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'contentType',
+          'sizeBytes',
+          'chunkCount',
+          'dataUrl',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(assetId);
+
+      // Master-Gated Chunk Subcollection
+      match /chunks/{chunkId} {
+        allow get: if isValidId(assetId) &&
+          isValidId(chunkId) &&
+          exists(/databases/$(database)/documents/mediaBlobs/$(assetId));
+        allow list: if false;
+        allow create: if isAdmin() &&
+          isValidId(assetId) &&
+          isValidId(chunkId) &&
+          exists(/databases/$(database)/documents/mediaBlobs/$(assetId)) &&
+          get(/databases/$(database)/documents/mediaBlobs/$(assetId)).data.uploadedBy == request.auth.uid &&
+          isValidMediaBlobChunk(incoming(), assetId, chunkId);
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(assetId) && isValidId(chunkId);
+      }
+    }
+
+    // Trusted Admin Registry (client-read own record only; writes forbidden)
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Connection Validation Probe
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

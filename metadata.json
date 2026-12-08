@@ -1,0 +1,8 @@
+{
+  "name": "Grand Qin Hotel Syariah Banjarbaru",
+  "description": "The Best Muslim-Friendly and Luxurious Hotel",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

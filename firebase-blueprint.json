@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "PublicHubConfig": {
+      "title": "PublicHubConfig",
+      "description": "Public hotel hub configuration including branding, background media URLs, sections, action links, and social icons.",
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "object",
+          "description": "Hotel profile object with headerMode, brandLogoUrl (max 1500), brandPrimary (max 60), brandSecondary (max 60), subtitle (max 120), tagline (max 280), publicDomain (max 300), avatarUrl (max 1500), hotelAddress (max 240), hotelPhone (max 60), hotelEmail (max 120)."
+        },
+        "background": {
+          "type": "object",
+          "description": "Background media configuration with mode (image|video), imageUrl (max 1500), videoUrl (max 1500), blurAmount (0-24), overlayOpacity (10-85)."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Ordered list of link sections (max 30 sections)."
+        },
+        "links": {
+          "type": "array",
+          "description": "Ordered list of hotel link buttons with thumbnailUrl and optional subLinks (max 100 links)."
+        },
+        "socialLinks": {
+          "type": "array",
+          "description": "Ordered list of bottom social icon links with iconUrl and presetIcon (max 30 icons)."
+        },
+        "roomView": {
+          "type": "object",
+          "description": "Optional Qin Room View configuration with pageTitle (max 120), playlistTitle (max 120), subtitle (max 300), bookingUrl (max 1500), whatsappUrl (max 1500), and videos array (max 50 YouTube tour entries)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who last updated the hub config.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "profile",
+        "background",
+        "sections",
+        "links",
+        "socialLinks",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Metadata registry entry for an uploaded image or video stored in Firebase.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier matching the Firestore document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Media type category.",
+          "enum": ["image", "video"],
+          "maxLength": 16
+        },
+        "category": {
+          "type": "string",
+          "description": "UI slot category where the asset was uploaded.",
+          "enum": [
+            "avatar",
+            "brandLogo",
+            "bgImage",
+            "bgVideo",
+            "linkThumb",
+            "socialIcon",
+            "other"
+          ],
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "description": "Original or sanitized file display name.",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "contentType": {
+          "type": "string",
+          "description": "MIME type of the uploaded media.",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "File size in bytes (0 to 104857600)."
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "Firebase Storage or Firestore blob object path.",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "Persistent HTTPS download URL, Firestore media-db reference, or Google Drive proxy path.",
+          "minLength": 8,
+          "maxLength": 1500,
+          "pattern": "^(https://.+|/media-db/[a-zA-Z0-9_-]+|/api/drive/media/[a-zA-Z0-9_-]+)$"
+        },
+        "uploadedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who uploaded the asset.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the media asset was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the media asset metadata was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "category",
+        "name",
+        "contentType",
+        "sizeBytes",
+        "storagePath",
+        "downloadUrl",
+        "uploadedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaBlob": {
+      "title": "MediaBlob",
+      "description": "Compressed image or chunked media binary payload persisted directly in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Media asset identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "contentType": {
+          "type": "string",
+          "description": "MIME type of stored media.",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Original byte size."
+        },
+        "chunkCount": {
+          "type": "integer",
+          "description": "Number of chunks in chunks subcollection (0 when inline dataUrl is populated)."
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Inline data URL when chunkCount is 0 (max 900000 chars).",
+          "maxLength": 900000
+        },
+        "uploadedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who uploaded the blob.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "contentType",
+        "sizeBytes",
+        "chunkCount",
+        "dataUrl",
+        "uploadedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaBlobChunk": {
+      "title": "MediaBlobChunk",
+      "description": "Ordered base64 chunk of a larger media blob stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "description": "Parent MediaBlob document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "index": {
+          "type": "integer",
+          "description": "Zero-based chunk index."
+        },
+        "chunkData": {
+          "type": "string",
+          "description": "Base64 chunk slice (max 750000 chars).",
+          "minLength": 1,
+          "maxLength": 750000
+        }
+      },
+      "required": ["assetId", "index", "chunkData"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Firebase administrator account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned role.",
+          "enum": ["admin"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/hub/{hubId}": {
+      "schema": {
+        "$ref": "#/entities/PublicHubConfig"
+      },
+      "description": "Stores the singleton public hotel hub document (/hub/public) with persistent Firebase media URLs."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": {
+        "$ref": "#/entities/MediaAsset"
+      },
+      "description": "Registry of all images and videos stored in Firebase so hotel media persists and can be reused."
+    },
+    "/mediaBlobs/{assetId}": {
+      "schema": {
+        "$ref": "#/entities/MediaBlob"
+      },
+      "description": "Firestore-persisted compressed image and media blobs when Cloud Storage bucket is unavailable."
+    },
+    "/mediaBlobs/{assetId}/chunks/{chunkId}": {
+      "schema": {
+        "$ref": "#/entities/MediaBlobChunk"
+      },
+      "description": "Chunked payload slices for larger media stored in Firestore."
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Trusted administrator access control records."
+    }
+  }
+}
